@@ -10,10 +10,11 @@ Todo el audio está en `src/assets/ucv-planta/audio/` (MP3 de 128 kbps, unos 0.9
 | `sfx-alerta.mp3` | 1.1 s | Dos tonos que se repiten, suaves | Al iniciar `atasco` |
 | `sfx-acierto.mp3` | 1.6 s | Arpegio de Do mayor y destello | Al tocar la estación 3 |
 | `sfx-error.mp3` | 0.6 s | Dos notas que bajan | Al tocar otra estación |
-| `voz-01.mp3` a `voz-04.mp3` | 6.6 / 9.4 / 7.8 / 7.7 s | **Provisionales**, voz de Windows "Sabina" (es-MX) | Según el guion |
+| `voz-01.mp3` a `voz-04.mp3` | 6.4 / 7.8 / 7.1 / 7.5 s | **Voz final** generada en ElevenLabs, normalizada a −16 LUFS (pico −1.5 dB) | Según el guion |
 
 Para volver a generar todo: `python tools/audio/sintetizar_audio.py` y
-`powershell -ExecutionPolicy Bypass -File tools/audio/voces_provisionales.ps1`.
+`powershell -ExecutionPolicy Bypass -File tools/audio/voces_provisionales.ps1`
+(este último sobrescribe las voces finales con las provisionales: no usarlo salvo para pruebas).
 
 ## Golpes de sonido sincronizados con la animación
 
