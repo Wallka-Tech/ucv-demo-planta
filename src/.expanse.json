@@ -122,7 +122,7 @@
       "name": "Lamina UCV",
       "order": 3,
       "imageTarget": {
-        "name": "ucv-planta"
+        "name": "lamina-planta-ucv-1536"
       }
     },
     "9b665bff-6c44-4a06-937f-1014965098df": {
@@ -186,7 +186,7 @@
               "type": "entity",
               "id": "9b665bff-6c44-4a06-937f-1014965098df"
             },
-            "imageTargetName": "ucv-planta"
+            "imageTargetName": ""
           }
         }
       },

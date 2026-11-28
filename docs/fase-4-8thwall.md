@@ -81,7 +81,7 @@ Unos 2.8 MB propios, más el motor de 8th Wall, que se descarga desde su CDN. Qu
 
 ## Pendiente
 
-1. Subir la lámina a 8th Wall Studio como `ucv-planta` y copiar los archivos generados a `image-targets/`.
+1. ~~Subir la lámina a 8th Wall Studio.~~ Hecho: target `lamina-planta-ucv-1536` (imagen completa, sin recorte).
 2. Probar con la lámina impresa en un Android y un iPhone (ajustar escala o altura si hiciera falta).
 3. ~~Publicar en GitHub Pages y generar el QR.~~ Hecho: https://wallka-tech.github.io/ucv-demo-planta/
    (repositorio público `Wallka-Tech/ucv-demo-planta`). Cada push a `main` vuelve a publicar.

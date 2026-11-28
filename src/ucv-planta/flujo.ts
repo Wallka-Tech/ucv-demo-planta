@@ -23,13 +23,20 @@ ecs.registerComponent({
   schema: {
     // @required
     planta: ecs.eid,
+    // Opcional: si queda vacío se usa el image target del que cuelga la planta
     imageTargetName: ecs.string,
   },
   schemaDefaults: {
-    imageTargetName: 'ucv-planta',
+    imageTargetName: '',
   },
   stateMachine: ({world, eid, schemaAttribute, defineState, defineStateGroup}) => {
     const {planta, imageTargetName} = schemaAttribute.get(eid)
+    // Nombre del target: el del image target padre de la planta (así no se rompe si se renombra en Studio)
+    const nombreTarget = () => {
+      const padre = world.getParent(planta)
+      const deEscena = padre && ecs.ImageTarget.has(world, padre) ? ecs.ImageTarget.get(world, padre).name : ''
+      return deEscena || imageTargetName
+    }
     const THREE = (window as any).THREE
 
     // ---------------------------------------------------------------- estado compartido
@@ -286,7 +293,7 @@ ecs.registerComponent({
       })
       .listen(world.events.globalId, 'reality.imagefound', (e) => {
         const d = e.data as any
-        if (d.name !== imageTargetName) return
+        if (d.name !== nombreTarget()) return
         targetVisible = true
         // Escala para que la planta coincida con el dibujo impreso
         if (d.scaledWidth) {
@@ -303,7 +310,7 @@ ecs.registerComponent({
       })
       .listen(world.events.globalId, 'reality.imagelost', (e) => {
         const d = e.data as any
-        if (d.name !== imageTargetName) return
+        if (d.name !== nombreTarget()) return
         targetVisible = false
         if (['aparecer', 'produciendo', 'atasco', 'solucion', 'cierre'].includes(estado)) {
           pausado = true

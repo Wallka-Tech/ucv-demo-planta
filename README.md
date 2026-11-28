@@ -25,7 +25,7 @@ Al hacer push a `main`, `.github/workflows/deploy.yml` publica `dist/` en GitHub
 | `src/.expanse.json` | Escena de 8th Wall Studio: space "UCV Planta" |
 | `src/ucv-planta/` | Componente del flujo, mezcla de audio e interfaz |
 | `src/assets/ucv-planta/` | GLB, audio, fuentes, renders y láminas (Git LFS) |
-| `image-targets/` | Archivos del target `ucv-planta` generados por 8th Wall Studio |
+| `image-targets/` | Archivos del target `lamina-planta-ucv-1536` generados por 8th Wall Studio |
 | `tools/` | Scripts de audio, lámina y visores de prueba |
 | `docs/` | Documentación de cada fase |
 

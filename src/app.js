@@ -1,7 +1,6 @@
-// Image target de la demo: la lámina "ucv-planta".
-// Se carga en cuanto exista image-targets/ucv-planta.json (lo genera 8th Wall Studio
-// al subir src/assets/ucv-planta/lamina-planta-ucv-1536.png con ese nombre).
-const TARGETS_UCV = require.context('../image-targets', false, /^\.\/ucv-planta\.json$/)
+// Image targets de la demo: todos los .json de image-targets/ (los genera 8th Wall Studio).
+// Hoy es uno solo: "lamina-planta-ucv-1536", la lámina de src/assets/ucv-planta/.
+const TARGETS_UCV = require.context('../image-targets', false, /\.json$/)
 
 const onxrloaded = () => {
   XR8.XrController.configure({

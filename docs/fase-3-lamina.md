@@ -30,7 +30,8 @@ Para volver a exportar: `powershell -ExecutionPolicy Bypass -File tools/lamina/e
 ## Cargarla en 8th Wall Studio
 
 1. Pestaña **Targets**, botón **+**, sube `lamina-planta-ucv-1536.png`.
-2. Nombre: **`ucv-planta`**. Tipo: plano (flat). No hace falta recortar: la lámina completa es el target.
+2. Tipo: plano (flat), sin recorte. El nombre puede ser cualquiera: el flujo usa el del image target
+   del que cuelga la planta. Hoy se llama `lamina-planta-ucv-1536`.
 3. Revisa la calificación de calidad que muestra Studio. Si sale baja, avísame y subo el contraste del fondo.
 4. Studio genera `image-targets/ucv-planta.json` y sus imágenes. Luego se agrega a `imageTargetData` en `src/app.js` (Fase 4).
 
