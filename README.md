@@ -4,6 +4,8 @@ Demo de realidad aumentada **100 % web** de XR Ventures para UCV Virtual (Ingeni
 Apuntas el celular a una lámina impresa y sale una planta de producción en miniatura. Se forma un cuello de botella
 y hay que tocar la estación que frena la línea.
 
+**Demo publicada:** https://wallka-tech.github.io/ucv-demo-planta/
+
 Hecho con 8th Wall (`@8thwall/ecs`), a partir del ejemplo "Studio: Image Targets".
 
 ## Uso

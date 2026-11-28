@@ -18,7 +18,8 @@ Para volver a exportar: `powershell -ExecutionPolicy Bypass -File tools/lamina/e
 
 - **El QR queda fuera del target.** Va en la franja inferior de la hoja A4, no dentro de la lámina 3:4.
   Así, cuando cambie la URL publicada, solo se reimprime la hoja: el target subido a 8th Wall sigue igual.
-  Cuando tengas la URL, guarda el QR como `tools/lamina/qr.png` y vuelve a exportar.
+  El QR ya está en el PDF y apunta a https://wallka-tech.github.io/ucv-demo-planta/. Si cambia la URL:
+  `python tools/lamina/generar_qr.py NUEVA_URL` y vuelve a exportar.
 - **Fondo con marcas técnicas al azar** (cruces, cotas, etiquetas como `t=4.2s` o `WIP`, rutas de flujo).
   Usa una semilla fija, así que siempre sale igual, y no repite patrones. Da al reconocimiento esquinas y
   contraste en toda la hoja, sin fondos planos grandes.
