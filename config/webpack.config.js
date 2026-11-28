@@ -45,8 +45,9 @@ const config = {
           from: path.join(srcPath, 'assets'),
           to: path.join(distPath, 'assets'),
           noErrorOnMissing: true,
-          // Fuentes de Blender, renders y láminas de impresión: no se publican en la web
-          globOptions: {ignore: ['**/*.blend', '**/*.blend1', '**/ucv-planta/render-*', '**/ucv-planta/lamina-*']},
+          // Fuentes de Blender, renders y PNG de la lámina: no se publican en la web.
+          // El PDF de la lámina sí, para que se pueda descargar e imprimir desde la propuesta.
+          globOptions: {ignore: ['**/*.blend', '**/*.blend1', '**/ucv-planta/render-*', '**/ucv-planta/lamina-*.png']},
         },
         {
           from: path.join(rootPath, 'image-targets'),
