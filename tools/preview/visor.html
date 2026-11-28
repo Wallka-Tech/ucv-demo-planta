@@ -1,0 +1,8 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Visor planta UCV</title>
+<script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>body{margin:0;background:#05040B;color:#F7F6FC;font-family:Inter,Arial,sans-serif}model-viewer{width:100vw;height:88vh;background:#05040B}
+.bar{display:flex;gap:8px;padding:10px;justify-content:center}button{font:600 14px Sora,Arial;padding:10px 14px;border-radius:10px;border:0;color:#fff;background:linear-gradient(90deg,#7E23D9,#0476D9);min-height:44px}</style></head>
+<body><model-viewer id="mv" src="../../src/assets/ucv-planta/planta-ucv.glb" camera-controls autoplay animation-name="aparecer" camera-orbit="0deg 55deg 1.1m" camera-target="0m 0.08m 0m" field-of-view="35deg" min-camera-orbit="auto auto 0.3m" exposure="1.1" shadow-intensity="0.6" environment-image="neutral"></model-viewer>
+<div class="bar" id="bar"></div>
+<script>const mv=document.getElementById('mv'),bar=document.getElementById('bar');
+mv.addEventListener('load',()=>{mv.availableAnimations.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{mv.animationName=n;mv.currentTime=0;mv.play({repetitions: n.startsWith('loop')||n==='atasco'?Infinity:1})};bar.appendChild(b)})});</script></body></html>

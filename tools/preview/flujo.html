@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maqueta del flujo · Planta UCV</title>
+<script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+  :root { --noche:#05040B; --sup:#0E0C1C; --linea:#2A2548; --bruma:#F7F6FC; --niebla:#DAD6F2; --pizarra:#8E89AD; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--noche); color:var(--niebla); font:15px/1.5 Inter, Arial, sans-serif; }
+  .wrap { display:grid; grid-template-columns: 1fr 340px; height:100vh; }
+  model-viewer { width:100%; height:100%; background:var(--noche); }
+  aside { background:var(--sup); border-left:1px solid var(--linea); padding:20px; display:flex; flex-direction:column; gap:14px; overflow:auto; }
+  h1 { font:700 18px Sora, Arial; color:var(--bruma); margin:0; }
+  .estado { font:600 12px Sora, Arial; letter-spacing:.2em; text-transform:uppercase; color:#B98CFF; }
+  .texto { min-height:48px; color:var(--bruma); font:600 16px Sora, Arial; }
+  button { font:600 15px Sora, Arial; min-height:44px; border-radius:10px; border:1px solid var(--linea); background:var(--noche); color:var(--bruma); cursor:pointer; padding:0 14px; }
+  button.prin { border:0; background:linear-gradient(90deg,#7E23D9,#0476D9); }
+  button:disabled { opacity:.35; cursor:default; }
+  .fila { display:flex; gap:8px; flex-wrap:wrap; }
+  #log { font:12px/1.6 Consolas, monospace; color:var(--pizarra); white-space:pre-wrap; border-top:1px solid var(--linea); padding-top:10px; }
+  .medidor { height:8px; background:var(--linea); border-radius:4px; overflow:hidden; }
+  .medidor div { height:100%; width:100%; background:linear-gradient(90deg,#FF22E3,#7E23D9,#0476D9); transition:width .1s; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <model-viewer id="mv" src="../../src/assets/ucv-planta/planta-ucv.glb" camera-controls
+    camera-orbit="0deg 55deg 1.1m" camera-target="0m 0.08m 0m" field-of-view="35deg"
+    animation-crossfade-duration="500" exposure="1.1" environment-image="neutral" shadow-intensity="0.6"></model-viewer>
+  <aside>
+    <h1>Maqueta del flujo</h1>
+    <div class="estado" id="estado">esperando</div>
+    <div class="texto" id="texto">Apunta tu celular a la lámina</div>
+    <div class="fila">
+      <button class="prin" id="bEncontrar">Simular imagefound</button>
+      <button id="bPerder">Simular imagelost</button>
+    </div>
+    <div class="fila">
+      <button id="bOk" disabled>Tocar estación 3</button>
+      <button id="bMal" disabled>Tocar estación 1</button>
+    </div>
+    <div class="fila"><button id="bRepetir" disabled>Repetir</button><button id="bMute">Silencio</button></div>
+    <div>Volumen de música</div>
+    <div class="medidor"><div id="vm"></div></div>
+    <div id="log"></div>
+  </aside>
+</div>
+<script>
+const BASE = '../../src/assets/ucv-planta/audio/';
+const ARCH = ['musica-loop','ambiente-fabrica','sfx-aparecer','sfx-alerta','sfx-acierto','sfx-error','voz-01','voz-02','voz-03','voz-04'];
+// Mezcla (ver docs/fase-2-audio.md)
+const MEZCLA = { musica: 0.55, musicaDuck: 0.25, ambiente: 0.30, sfx: 0.9, voz: 1.0, bajar: 0.25, subir: 0.6 };
+const BPM = 128, BEAT = 60 / BPM;
+
+const mv = document.getElementById('mv');
+const $ = id => document.getElementById(id);
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+const master = ctx.createGain(); master.connect(ctx.destination);
+const gMus = ctx.createGain(); gMus.gain.value = 0; gMus.connect(master);
+const gAmb = ctx.createGain(); gAmb.gain.value = 0; gAmb.connect(master);
+const buf = {};
+let estado = 'esperando', t0 = 0, timers = [], vozActual = null, musSrc = null, ambSrc = null, pausado = false;
+
+const log = m => { $('log').textContent = `${(ctx.currentTime - t0).toFixed(2).padStart(6)} s  ${m}\n` + $('log').textContent; };
+
+async function cargar() {
+  await Promise.all(ARCH.map(async n => {
+    const r = await fetch(BASE + n + '.mp3');
+    buf[n] = await ctx.decodeAudioData(await r.arrayBuffer());
+  }));
+  log('audio cargado');
+}
+const cargado = cargar();
+
+// Puntos de loop robustos ante el retardo del codificador MP3 (1105 muestras en LAME)
+function loopear(src, esperado) {
+  const b = src.buffer, extra = b.duration - esperado;
+  src.loop = true;
+  src.loopStart = extra > 0.01 ? 1105 / b.sampleRate : 0;
+  src.loopEnd = src.loopStart + esperado;
+}
+function sonar(nombre, gain = MEZCLA.sfx, alTerminar) {
+  const s = ctx.createBufferSource(); s.buffer = buf[nombre];
+  const g = ctx.createGain(); g.gain.value = gain; s.connect(g).connect(master);
+  if (alTerminar) s.onended = alTerminar;
+  s.start(); return s;
+}
+function rampa(g, valor, seg) {
+  const t = ctx.currentTime; g.gain.cancelScheduledValues(t);
+  g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(valor, t + seg);
+}
+function voz(nombre, alTerminar) {
+  rampa(gMus, MEZCLA.musica * MEZCLA.musicaDuck, MEZCLA.bajar);
+  log(`${nombre} (música al 25 %)`);
+  vozActual = sonar(nombre, MEZCLA.voz, () => {
+    vozActual = null; rampa(gMus, MEZCLA.musica, MEZCLA.subir); log(`fin ${nombre}`);
+    alTerminar && alTerminar();
+  });
+}
+function despues(seg, fn) { timers.push(setTimeout(fn, seg * 1000)); }
+function limpiar() { timers.forEach(clearTimeout); timers = []; }
+// Siguiente pulso de la música (para que los cambios caigan a tiempo)
+function aPulso() { const e = ctx.currentTime - t0; return (Math.ceil(e / BEAT) * BEAT) - e; }
+function anim(nombre, veces = Infinity) { mv.animationName = nombre; mv.play({ repetitions: veces }); log(`anim ${nombre}`); }
+function ponerEstado(e, texto) { estado = e; $('estado').textContent = e; if (texto !== undefined) $('texto').textContent = texto; }
+
+async function aparecer() {
+  await cargado; await ctx.resume(); limpiar();
+  t0 = ctx.currentTime; $('log').textContent = '';
+  ponerEstado('aparecer', '');
+  mv.currentTime = 0; anim('aparecer', 1);
+  sonar('sfx-aparecer');
+  if (!musSrc) { musSrc = ctx.createBufferSource(); musSrc.buffer = buf['musica-loop']; loopear(musSrc, 30); musSrc.connect(gMus); musSrc.start(); }
+  rampa(gMus, MEZCLA.musica, 1.0);
+  despues(1.5, produciendo);
+  despues(1.6, () => voz('voz-01', () => despues(1.2, () => estado === 'produciendo' && despues(aPulso(), atasco))));
+}
+function produciendo() {
+  ponerEstado('produciendo');
+  anim('loop_linea');
+  if (!ambSrc) { ambSrc = ctx.createBufferSource(); ambSrc.buffer = buf['ambiente-fabrica']; loopear(ambSrc, 8); ambSrc.connect(gAmb); ambSrc.start(); }
+  ambSrc.playbackRate.value = 1; rampa(gAmb, MEZCLA.ambiente, 0.8);
+}
+function atasco() {
+  ponerEstado('atasco', 'Toca la estación que frena la línea');
+  anim('atasco'); sonar('sfx-alerta');
+  ambSrc.playbackRate.setTargetAtTime(0.8, ctx.currentTime, 0.4);
+  despues(0.9, () => voz('voz-02'));
+  $('bOk').disabled = $('bMal').disabled = false;
+}
+function tocarMal() {
+  if (estado !== 'atasco') return;
+  sonar('sfx-error'); $('texto').textContent = 'Casi. Mira dónde se acumulan las cajas'; log('toque equivocado (sacudida en 8th Wall)');
+}
+function solucion() {
+  if (estado !== 'atasco') return;
+  $('bOk').disabled = $('bMal').disabled = true;
+  if (vozActual) { vozActual.onended = null; vozActual.stop(); vozActual = null; }
+  ponerEstado('solucion', '');
+  anim('solucion', 1); sonar('sfx-acierto');
+  ambSrc.playbackRate.setTargetAtTime(1, ctx.currentTime, 0.3);
+  despues(0.5, () => { $('texto').textContent = 'Línea al 100 %'; log('panel: Línea al 100 %'); });
+  despues(0.7, () => voz('voz-03', () => despues(1.0, cierre)));
+  despues(2.0, () => anim('loop_linea_2brazos'));
+}
+function cierre() {
+  ponerEstado('cierre', 'proyectos@xrventures.pe');
+  voz('voz-04', () => { $('bRepetir').disabled = false; log('tarjeta final con botón Repetir'); });
+}
+function perder() {
+  if (estado === 'esperando') return;
+  pausado = !pausado;
+  if (pausado) { ctx.suspend(); mv.pause(); $('bPerder').textContent = 'Simular imagefound (retomar)'; log('imagelost: pausa'); }
+  else { ctx.resume(); mv.play(); $('bPerder').textContent = 'Simular imagelost'; log('imagefound: retoma'); }
+}
+$('bEncontrar').onclick = aparecer;
+$('bRepetir').onclick = () => { $('bRepetir').disabled = true; aparecer(); };
+$('bOk').onclick = solucion;
+$('bMal').onclick = tocarMal;
+$('bPerder').onclick = perder;
+$('bMute').onclick = () => { const m = master.gain.value > 0; master.gain.value = m ? 0 : 1; $('bMute').textContent = m ? 'Activar sonido' : 'Silencio'; };
+setInterval(() => { $('vm').style.width = (gMus.gain.value / MEZCLA.musica * 100).toFixed(0) + '%'; }, 100);
+</script>
+</body>
+</html>
