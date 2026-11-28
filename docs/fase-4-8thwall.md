@@ -9,7 +9,7 @@
 | `src/ucv-planta/audio.ts` | Mezcla con Web Audio: loops sin hueco, ducking de la música al 25 % con la voz y un reloj que se congela con `imagelost` |
 | `src/ucv-planta/interfaz.ts` | Interfaz HTML con la marca: inicio, guía para apuntar, mensajes, silencio y tarjeta final |
 | `src/assets/ucv-planta/ui/` | Sora, Inter y el logo de XR Ventures |
-| `src/app.js` | Agrega `ucv-planta.json` a `imageTargetData` en cuanto el archivo exista |
+| `src/app.js` | Carga solo `ucv-planta.json` en `imageTargetData`, en cuanto el archivo exista |
 | `config/webpack.config.js` | No publica el `.blend`, los renders ni las láminas de impresión |
 | `src/index.html` | Título y descripción en español, `theme-color` Noche |
 
@@ -55,6 +55,18 @@ pausa y reanudación por imagelost/imagefound, tarjeta final y Repetir. Sin erro
 
 **No verificado todavía:** reconocimiento real de la lámina, anclaje y escala sobre el papel, audio en
 iPhone y Android, y tiempo de carga con 4G. Requiere el target subido y celulares reales.
+
+## Limpieza del proyecto base
+
+Se quitaron los spaces, componentes, assets e image targets de ejemplo de 8th Wall (cartas, BMO Bites,
+Magic Photos, Toggle SLAM y el selector de spaces). La escena solo tiene el space "UCV Planta" y la
+publicación pesa 17 MB (14 MB son el runtime de 8th Wall, que el navegador carga por partes).
+
+## Reloj del flujo
+
+Los tiempos los lleva un reloj propio que avanza con cada fotograma y se detiene con `imagelost`. No depende
+del audio: si el navegador no deja sonar (por ejemplo, sin un toque real), la experiencia sigue en silencio
+con los mismos tiempos, usando la duración de cada voz.
 
 ## Peso de lo que carga la demo
 

@@ -1,8 +1,9 @@
 // Mezcla de audio de la demo "Planta UCV" con Web Audio.
 // - Música y ambiente en loop sin hueco (se corrige el retardo del codificador MP3).
 // - La música baja al 25 % mientras habla la voz y sube en las pausas.
-// - Un reloj propio basado en AudioContext.currentTime: al pausar (imagelost) se detiene
-//   todo, incluidas las acciones programadas con `despues`.
+// - Un reloj propio (no depende del AudioContext): al pausar (imagelost) se detiene todo,
+//   incluidas las acciones programadas con `despues`. Si el navegador no deja sonar el
+//   audio, la experiencia sigue igual, en silencio, con los mismos tiempos.
 // Valores de mezcla: docs/fase-2-audio.md
 
 const ARCHIVOS = {
@@ -39,6 +40,9 @@ class MezclaAudio {
   private voz: AudioBufferSourceNode | null = null
   private cola: Programada[] = []
   private inicioMusica = 0
+  private reloj = 0
+  private ultimo = 0
+  private enPausa = false
   silenciado = false
 
   /** Crea el AudioContext. Llamar dentro de un toque del usuario (iPhone lo exige). */
@@ -61,16 +65,25 @@ class MezclaAudio {
   }
 
   private async cargar() {
+    // Un archivo que falle no detiene la experiencia: solo no suena
     await Promise.all(Object.entries(ARCHIVOS).map(async ([nombre, ruta]) => {
-      const r = await fetch(ruta)
-      const datos = await r.arrayBuffer()
-      this.buffers[nombre] = await new Promise<AudioBuffer>((ok, mal) => this.ctx.decodeAudioData(datos, ok, mal))
+      try {
+        const r = await fetch(ruta)
+        const datos = await r.arrayBuffer()
+        this.buffers[nombre] = await new Promise<AudioBuffer>((ok, mal) => this.ctx.decodeAudioData(datos, ok, mal))
+      } catch (e) {
+        console.warn('[ucv-planta] no se pudo cargar el audio', nombre, e)
+      }
     }))
   }
 
-  get ahora() { return this.ctx ? this.ctx.currentTime : 0 }
+  /** Segundos del reloj del flujo (se detiene con pausar()). */
+  get ahora() { return this.reloj }
+
+  private get sonando() { return !!this.ctx && this.ctx.state === 'running' }
 
   private loop(nombre: string, segundos: number, destino: GainNode) {
+    if (!this.ctx || !this.buffers[nombre]) return null
     const s = this.ctx.createBufferSource()
     s.buffer = this.buffers[nombre]
     s.loop = true
@@ -84,6 +97,7 @@ class MezclaAudio {
   }
 
   private rampa(g: GainNode, valor: number, seg: number) {
+    if (!this.ctx || !g) return
     const t = this.ctx.currentTime
     g.gain.cancelScheduledValues(t)
     g.gain.setValueAtTime(g.gain.value, t)
@@ -93,7 +107,7 @@ class MezclaAudio {
   iniciarMusica() {
     if (!this.musica) {
       this.musica = this.loop('musica-loop', 30, this.gMusica)
-      this.inicioMusica = this.ctx.currentTime
+      this.inicioMusica = this.reloj
     }
     this.rampa(this.gMusica, this.voz ? MEZCLA.musica * MEZCLA.duck : MEZCLA.musica, 1.0)
   }
@@ -110,6 +124,7 @@ class MezclaAudio {
   }
 
   efecto(nombre: NombreAudio) {
+    if (!this.ctx || !this.buffers[nombre]) return
     const s = this.ctx.createBufferSource()
     s.buffer = this.buffers[nombre]
     const g = this.ctx.createGain()
@@ -121,6 +136,12 @@ class MezclaAudio {
   /** Reproduce una voz con ducking de la música. `alTerminar` no se llama si la voz se corta. */
   hablar(nombre: NombreAudio, alTerminar?: () => void) {
     this.callar()
+    if (!this.sonando || !this.buffers[nombre]) {
+      // Sin audio: se respeta la duración de la voz para que el flujo siga a tiempo
+      const dur = this.buffers[nombre]?.duration ?? 6
+      if (alTerminar) this.despues(dur, alTerminar)
+      return
+    }
     const s = this.ctx.createBufferSource()
     s.buffer = this.buffers[nombre]
     const g = this.ctx.createGain()
@@ -164,16 +185,20 @@ class MezclaAudio {
 
   /** Llamar en cada fotograma. */
   tick() {
-    if (!this.ctx || this.ctx.state !== 'running') return
-    const t = this.ahora
+    const n = performance.now()
+    if (this.ultimo && !this.enPausa) this.reloj += Math.min(0.5, (n - this.ultimo) / 1000)  // saltos mayores (pestaña en segundo plano) no cuentan
+    this.ultimo = n
+    // Si el sistema suspendió el audio (llamada, otra app), se intenta retomar
+    if (this.ctx && this.ctx.state === 'suspended' && !this.enPausa) this.ctx.resume()
+    const t = this.reloj
     const listas = this.cola.filter(p => p.t <= t)
     if (!listas.length) return
     this.cola = this.cola.filter(p => p.t > t)
     listas.forEach(p => p.fn())
   }
 
-  pausar() { if (this.ctx) this.ctx.suspend() }
-  reanudar() { if (this.ctx) this.ctx.resume() }
+  pausar() { this.enPausa = true; if (this.ctx) this.ctx.suspend() }
+  reanudar() { this.enPausa = false; if (this.ctx) this.ctx.resume() }
 
   alternarSilencio() {
     this.silenciado = !this.silenciado
