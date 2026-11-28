@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Lámina de escaneo · Planta UCV</title>
+<!--
+  Lámina 3:4 (2400 x 3200 px) que se usa como image target "ucv-planta".
+  Se exporta con tools/lamina/exportar.ps1 (Edge headless).
+  El fondo de marcas técnicas es aleatorio pero con semilla fija: siempre sale igual
+  y no repite patrones, lo que ayuda al reconocimiento de 8th Wall.
+-->
+<style>
+  @font-face { font-family: Sora; font-weight: 600; src: url(fuentes/sora-600.woff2) format('woff2'); }
+  @font-face { font-family: Sora; font-weight: 700; src: url(fuentes/sora-700.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 400; src: url(fuentes/inter-400.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 600; src: url(fuentes/inter-600.woff2) format('woff2'); }
+  :root { --noche:#05040B; --noche2:#0E0C1C; --sup:#17142C; --linea:#2A2548; --bruma:#F7F6FC; --niebla:#DAD6F2;
+          --v300:#B98CFF; --a300:#6FB4FF; --violeta:#7E23D9; --azul:#0476D9; --magenta:#FF22E3; }
+  html, body { margin:0; padding:0; background:var(--noche); }
+  #lamina { position:relative; width:2400px; height:3200px; overflow:hidden; background:var(--noche); color:var(--niebla); font-family:Inter, Arial, sans-serif; }
+  #fondo { position:absolute; inset:0; }
+  .capa { position:absolute; }
+  .logo { left:120px; top:120px; height:104px; }
+  .eyebrow { left:124px; top:330px; font:600 40px Sora; letter-spacing:.22em; text-transform:uppercase; color:var(--v300); }
+  .titulo { left:118px; top:390px; font:700 150px/1.04 Sora; letter-spacing:-.02em; color:var(--bruma); }
+  .titulo .lum { background:linear-gradient(90deg,#FF6BEB,#B98CFF 45%,#6FB4FF); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .marco { left:96px; top:830px; width:2208px; height:1546px; }
+  .marco img { display:block; width:100%; height:100%; filter:contrast(1.12) saturate(1.1) drop-shadow(0 0 60px rgba(126,35,217,.55)); }
+  .marco canvas { position:absolute; inset:0; mix-blend-mode:screen; pointer-events:none; }
+  .pin { position:absolute; width:84px; height:84px; margin:-42px 0 0 -42px; border-radius:50%; background:var(--bruma);
+         border:8px solid var(--violeta); box-sizing:border-box; display:grid; place-items:center; font:700 40px Sora; color:#140F33;
+         box-shadow:0 6px 18px rgba(0,0,0,.55); }
+  .cta { left:120px; top:2480px; width:1180px; }
+  .cta .icono { width:150px; height:150px; }
+  .cta h2 { margin:24px 0 10px; font:700 96px/1.05 Sora; color:var(--bruma); letter-spacing:-.01em; }
+  .cta p { margin:0; font:400 42px/1.45 Inter; color:var(--niebla); max-width:1100px; }
+  .leyenda { left:1380px; top:2480px; width:900px; padding:44px 48px; box-sizing:border-box; border-radius:28px;
+             background:rgba(14,12,28,.88); border:3px solid var(--linea); }
+  .leyenda h3 { margin:0 0 22px; font:600 34px Sora; letter-spacing:.2em; text-transform:uppercase; color:var(--a300); }
+  .leyenda ol { list-style:none; margin:0; padding:0; display:grid; gap:18px; }
+  .leyenda li { display:flex; align-items:center; gap:26px; font:600 48px Inter; color:var(--bruma); }
+  .leyenda li b { width:68px; height:68px; flex:none; border-radius:50%; display:grid; place-items:center; font:700 34px Sora;
+                  background:var(--violeta); color:#fff; }
+  .pie { left:0; right:0; bottom:0; height:150px; display:flex; align-items:center; justify-content:space-between; padding:0 120px 18px; box-sizing:border-box;
+         font:600 36px Inter; color:var(--niebla); }
+  .filete { left:0; right:0; bottom:0; height:18px; background:linear-gradient(90deg,#FF22E3,#7E23D9 50%,#0476D9); }
+</style>
+</head>
+<body>
+<div id="lamina">
+  <canvas id="fondo" width="2400" height="3200"></canvas>
+
+  <img class="capa logo" src="logo-horizontal-fondo-oscuro-1600.png" alt="XR Ventures">
+  <div class="capa eyebrow">UCV Virtual · Realidad aumentada</div>
+  <div class="capa titulo">Ingeniería Industrial<br><span class="lum">Balance de línea</span></div>
+
+  <div class="capa marco" id="marco">
+    <img src="../../src/assets/ucv-planta/lamina-planta-arte.png" alt="Planta de producción vista desde arriba">
+  </div>
+
+  <div class="capa cta">
+    <svg class="icono" viewBox="0 0 64 64" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#FF22E3"/><stop offset=".5" stop-color="#7E23D9"/><stop offset="1" stop-color="#0476D9"/></linearGradient></defs>
+      <rect x="18" y="6" width="28" height="52" rx="6" stroke="url(#g)"/>
+      <line x1="28" y1="51" x2="36" y2="51" stroke="url(#g)"/>
+      <path d="M6 20v-8a6 6 0 0 1 6-6h0M58 20v-8a6 6 0 0 0-6-6M6 44v8a6 6 0 0 0 6 6M58 44v8a6 6 0 0 1-6 6" stroke="#B98CFF"/>
+    </svg>
+    <h2>Apunta tu celular aquí</h2>
+    <p>La planta cobra vida sobre esta lámina. Sin instalar apps, directo desde tu navegador.</p>
+  </div>
+
+  <div class="capa leyenda">
+    <h3>Estaciones</h3>
+    <ol>
+      <li><b>1</b>Recepción</li>
+      <li><b>2</b>Corte</li>
+      <li><b>3</b>Ensamblaje</li>
+      <li><b>4</b>Pintura</li>
+      <li><b>5</b>Empaque</li>
+    </ol>
+  </div>
+
+  <div class="capa pie"><span>xrventures.pe · proyectos@xrventures.pe</span><span>XR Ventures · Tecnología que se vive.</span></div>
+  <div class="capa filete"></div>
+</div>
+
+<script>
+// ---- PRNG con semilla (mulberry32): el fondo es aleatorio pero reproducible
+function prng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+(async () => {
+await Promise.all([document.fonts.load('400 30px Inter'), document.fonts.load('600 30px Inter')]);
+const r = prng(20261128);
+const R = (a, b) => a + (b - a) * r();
+const cv = document.getElementById('fondo'), c = cv.getContext('2d');
+const W = 2400, H = 3200;
+const COLORES = ['185,140,255', '111,180,255', '255,107,235', '218,214,242', '61,220,151'];
+
+// Atmósfera de marca: foco violeta arriba a la derecha y azul abajo a la izquierda
+function foco(x, y, rad, rgb, a) {
+  const g = c.createRadialGradient(x, y, 0, x, y, rad);
+  g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+}
+foco(W, 0, 1700, '126,35,217', .55);
+foco(0, H, 1700, '4,118,217', .5);
+foco(W * .15, 1400, 900, '255,34,227', .12);
+
+// Zonas donde van textos: marcas más tenues para que se lean bien
+const tenue = (x, y) => (y > 300 && y < 780 && x < 2100) || (y > 2440 && y < 3060) || (y < 270 && x < 1300);
+
+// Rutas de flujo (polilíneas con flechas)
+for (let i = 0; i < 26; i++) {
+  let x = R(0, W), y = R(0, H); const col = COLORES[i % 2];
+  c.strokeStyle = `rgba(${col},${R(.18, .38)})`; c.lineWidth = R(2, 5); c.setLineDash(r() < .5 ? [] : [R(10, 24), R(8, 18)]);
+  c.beginPath(); c.moveTo(x, y);
+  for (let k = 0; k < 4 + (r() * 4 | 0); k++) { if (r() < .5) x += R(-420, 420); else y += R(-420, 420); c.lineTo(x, y); }
+  c.stroke(); c.setLineDash([]);
+  c.fillStyle = c.strokeStyle; c.beginPath(); c.arc(x, y, R(7, 12), 0, 7); c.fill();
+}
+
+// Marcas técnicas dispersas, todas distintas
+const ETIQ = ['E-01','E-02','E-03','E-04','E-05','t=4.2s','t=6.8s','Q=12','Q=08','OK','#014','#207','LOTE 3','v=0.8','C/T','WIP','A1','B7','C3','D9','72%','100%','08:30','Δt','Σ','λ','x̄','n=40','ID 55','R-2'];
+for (let i = 0; i < 1500; i++) {
+  const x = R(0, W), y = R(0, H), col = COLORES[(r() * COLORES.length) | 0];
+  const a = tenue(x, y) ? R(.06, .14) : R(.16, .55);
+  c.strokeStyle = c.fillStyle = `rgba(${col},${a})`; c.lineWidth = R(1.5, 4);
+  const s = R(8, 34), tipo = (r() * 8) | 0;
+  c.beginPath();
+  if (tipo === 0) { c.moveTo(x - s, y); c.lineTo(x + s, y); c.moveTo(x, y - s); c.lineTo(x, y + s); c.stroke(); }
+  else if (tipo === 1) { c.arc(x, y, s * .6, 0, 7); c.stroke(); }
+  else if (tipo === 2) { c.save(); c.translate(x, y); c.rotate(R(0, 3.14)); c.strokeRect(-s / 2, -s / 2, s, s * R(.5, 1.5)); c.restore(); }
+  else if (tipo === 3) { c.arc(x, y, R(2, 6), 0, 7); c.fill(); }
+  else if (tipo === 4) { const l = R(60, 220); c.moveTo(x, y); c.lineTo(x + l, y); c.moveTo(x, y - 10); c.lineTo(x, y + 10); c.moveTo(x + l, y - 10); c.lineTo(x + l, y + 10); c.stroke(); }
+  else if (tipo === 5) { c.moveTo(x, y - s); c.lineTo(x + s * .87, y + s / 2); c.lineTo(x - s * .87, y + s / 2); c.closePath(); c.stroke(); }
+  else { c.font = `${r() < .5 ? 600 : 400} ${R(20, 38) | 0}px Inter`; c.fillText(ETIQ[(r() * ETIQ.length) | 0], x, y); }
+}
+
+// Anotaciones técnicas sobre el piso de la planta (dan textura al área oscura del render)
+const marco = document.getElementById('marco');
+const ov = document.createElement('canvas'); ov.width = 2208; ov.height = 1546; marco.appendChild(ov);
+const o = ov.getContext('2d');
+const dentro = (x, y) => x > 90 && x < 2118 && y > 70 && y < 1476;
+// franja de máquinas y cinta: solo marcas pequeñas, sin textos
+const franja = (y) => y > 440 && y < 1050;
+const ZONAS = ['ZONA A','ZONA B','ZONA C','PASILLO','CARGA','ALMACÉN','LÍNEA 1','SALIDA','ENTRADA','CONTROL'];
+for (let i = 0; i < 420; i++) {
+  const x = R(60, 2150), y = R(50, 1500);
+  if (!dentro(x, y)) continue;
+  if (franja(y) && r() < .6) continue;
+  const col = COLORES[(r() * 3) | 0];
+  o.strokeStyle = o.fillStyle = `rgba(${col},${R(.14, .34)})`; o.lineWidth = R(1.5, 3);
+  const s = R(8, 26), tipo = franja(y) ? (r() * 4) | 0 : (r() * 6) | 0;
+  o.beginPath();
+  if (tipo === 0) { o.moveTo(x - s, y); o.lineTo(x + s, y); o.moveTo(x, y - s); o.lineTo(x, y + s); o.stroke(); }
+  else if (tipo === 1) { o.arc(x, y, s * .5, 0, 7); o.stroke(); }
+  else if (tipo === 2) { const l = R(50, 180); o.moveTo(x, y); o.lineTo(x + l, y); o.moveTo(x, y - 8); o.lineTo(x, y + 8); o.moveTo(x + l, y - 8); o.lineTo(x + l, y + 8); o.stroke(); }
+  else if (tipo === 3) { o.arc(x, y, R(2, 5), 0, 7); o.fill(); }
+  else if (tipo === 4) { o.font = `600 ${R(18, 30) | 0}px Inter`; o.fillText(ZONAS[(r() * ZONAS.length) | 0], x, y); }
+  else { o.font = `400 ${R(16, 26) | 0}px Inter`; o.fillText(ETIQ[(r() * ETIQ.length) | 0], x, y); }
+}
+// Pines numerados sobre las máquinas (fracciones medidas en el render cenital)
+[0.1875, 0.35, 0.515, 0.678, 0.84].forEach((fx, i) => {
+  const p = document.createElement('div'); p.className = 'pin'; p.textContent = i + 1;
+  p.style.left = (fx * 2208) + 'px'; p.style.top = (0.29 * 1546) + 'px';
+  marco.appendChild(p);
+});
+await document.fonts.ready;
+document.body.dataset.listo = '1';
+})();
+</script>
+</body>
+</html>

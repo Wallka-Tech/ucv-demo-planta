@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Lámina A4 · Planta UCV</title>
+<!--
+  Hoja A4 para imprimir en papel mate. Arriba va la lámina 3:4 (el image target, sin cambios)
+  y abajo una franja con el QR de la experiencia. El QR queda FUERA del target a propósito:
+  así se puede cambiar la URL sin volver a subir el target a 8th Wall.
+  Cuando tengas la URL publicada, guarda el QR como tools/lamina/qr.png y vuelve a exportar.
+-->
+<style>
+  @font-face { font-family: Sora; font-weight: 700; src: url(fuentes/sora-700.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 400; src: url(fuentes/inter-400.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 600; src: url(fuentes/inter-600.woff2) format('woff2'); }
+  @page { size: A4; margin: 0; }
+  html, body { margin:0; padding:0; }
+  body { width:210mm; height:297mm; background:#05040B; color:#DAD6F2; font-family:Inter, Arial, sans-serif;
+         -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .target { display:block; width:200mm; height:266.67mm; margin:5mm auto 0; }
+  .franja { display:flex; align-items:center; gap:6mm; width:200mm; height:22mm; margin:1.5mm auto 0; }
+  .qr { width:22mm; height:22mm; flex:none; border-radius:2mm; background:#F7F6FC; display:grid; place-items:center; overflow:hidden; }
+  .qr img { width:20mm; height:20mm; image-rendering:pixelated; }
+  .qr span { font:600 7pt Inter; color:#5D5880; text-align:center; padding:0 2mm; }
+  .txt b { display:block; font:700 13pt Sora; color:#F7F6FC; }
+  .txt span { font:400 9pt Inter; color:#DAD6F2; }
+  .url { margin-left:auto; font:600 9pt Inter; color:#B98CFF; text-align:right; }
+</style>
+</head>
+<body>
+  <img class="target" src="../../src/assets/ucv-planta/lamina-planta-ucv.png" alt="Lámina de escaneo">
+  <div class="franja">
+    <div class="qr" id="qr"><span>QR de la experiencia</span></div>
+    <div class="txt"><b>Escanea el código y apunta a la lámina</b><span>Funciona en Android y iPhone, sin instalar nada.</span></div>
+    <div class="url" id="url">Ingeniería Industrial<br>Balance de línea</div>
+  </div>
+<script>
+  // Si existe qr.png en esta carpeta, se usa en lugar del espacio vacío
+  const i = new Image();
+  i.onload = () => { const q = document.getElementById('qr'); q.textContent = ''; q.appendChild(i); };
+  i.src = 'qr.png';
+</script>
+</body>
+</html>
