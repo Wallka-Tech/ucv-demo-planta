@@ -13,6 +13,21 @@
 | `config/webpack.config.js` | No publica el `.blend`, los renders ni las láminas de impresión |
 | `src/index.html` | Título y descripción en español, `theme-color` Noche |
 
+## Celular (AR) y computadora (3D)
+
+| Dispositivo | Experiencia |
+|---|---|
+| Celular o tablet | Realidad aumentada: la planta sale de la lámina impresa (usa la cámara) |
+| Computadora | Experiencia 3D en pantalla, **sin webcam**: la planta aparece al pulsar Empezar, se gira con el mouse, se acerca con la rueda y se hace clic en las estaciones. La pantalla de inicio muestra un QR para abrirla en el celular en AR |
+
+- La detección está en `src/ucv-planta/dispositivo.ts` (agente de usuario y pantalla táctil).
+- Para probar: `?modo=3d` fuerza la versión de computadora y `?modo=ra` fuerza la de AR.
+- En computadora no se muestra la landing de 8th Wall. En celulares solo aparece si el navegador no
+  es compatible con AR, y está en español y con la marca.
+- En PC la planta se saca del image target (que oculta su contenido si no ve la lámina), se para con
+  +Y arriba y la cámara usa `OrbitControls` (distancia de 0.45 a 2.2 m, inclinación de 15° a 80°).
+- Un toque o clic solo cuenta si el puntero casi no se movió: arrastrar para girar no activa estaciones.
+
 ## Máquina de estados
 
 | Estado | Entra con | Qué pasa |

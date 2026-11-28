@@ -10,6 +10,7 @@
 import * as ecs from '@8thwall/ecs'
 import {audio} from './audio'
 import {interfaz} from './interfaz'
+import {esPC} from './dispositivo'
 
 // En el render cenital de la lámina, 1 m del modelo = 0.885 del ancho del target (docs/fase-3-lamina.md)
 const ESCALA_SOBRE_ANCHO = 0.885
@@ -46,6 +47,7 @@ ecs.registerComponent({
     let raizModelo: any = null      // nodo "planta_ucv" del GLB
     let panel: {ctx: CanvasRenderingContext2D, tex: any} | null = null
     let sacudida: {obj: any, x0: number, t0: number} | null = null
+    let modo3DListo = false
 
     const tEmpezar = ecs.defineTrigger()
     const tEncontrada = ecs.defineTrigger()
@@ -118,6 +120,30 @@ ecs.registerComponent({
       panel.tex.needsUpdate = true
     }
 
+    // ---------------------------------------------------------------- modo PC (3D sin webcam)
+    // La planta se para sobre el piso virtual (+Y arriba, 1 m de ancho) y la cámara orbita a su alrededor.
+    const prepararModo3D = () => {
+      if (modo3DListo) return
+      modo3DListo = true
+      // El image target oculta a sus hijos mientras no ve la lámina: en PC la planta cuelga de "Flujo UCV"
+      world.setParent(planta, eid)
+      // OrbitControls arranca mirando desde +X: se gira la planta 90° en Y para que se vea de frente
+      world.setQuaternion(planta, 0, Math.SQRT1_2, 0, Math.SQRT1_2)
+      world.setPosition(planta, 0, 0, 0)
+      world.setScale(planta, 1, 1, 1)
+      const cam = world.camera.getActiveEid()
+      world.setPosition(cam, 0, 0.75, 1.05)
+      ecs.OrbitControls.set(world, cam, {
+        focusEntity: planta,
+        distanceMin: 0.45,
+        distanceMax: 2.2,
+        pitchAngleMin: 15,
+        pitchAngleMax: 80,
+      })
+      if (THREE) world.three.scene.background = new THREE.Color('#05040B')
+      targetVisible = true
+    }
+
     // ---------------------------------------------------------------- toque en estaciones
     const raycaster = THREE ? new THREE.Raycaster() : null
 
@@ -147,7 +173,13 @@ ecs.registerComponent({
       return {n, obj: raizModelo.children.find((c: any) => c.name.startsWith(`estacion_${n}_`))}
     }
 
+    // Un toque o clic cuenta solo si el dedo o el mouse casi no se movió (si no, era un arrastre para girar)
+    let inicioToque: {x: number, y: number, t: number} | null = null
+    const alPresionar = (ev: PointerEvent) => { inicioToque = {x: ev.clientX, y: ev.clientY, t: performance.now()} }
     const alTocar = (ev: PointerEvent) => {
+      const ini = inicioToque
+      inicioToque = null
+      if (!ini || Math.hypot(ev.clientX - ini.x, ev.clientY - ini.y) > 10 || performance.now() - ini.t > 600) return
       if (estado !== 'atasco' || pausado) return
       if ((ev.target as HTMLElement)?.closest?.('button, a')) return
       const tocada = elegirEstacion(ev.clientX, ev.clientY)
@@ -160,7 +192,8 @@ ecs.registerComponent({
         if (tocada.obj) sacudida = {obj: tocada.obj, x0: sacudida?.obj === tocada.obj ? sacudida.x0 : tocada.obj.position.x, t0: performance.now()}
       }
     }
-    window.addEventListener('pointerdown', alTocar, true)
+    window.addEventListener('pointerdown', alPresionar, true)
+    window.addEventListener('pointerup', alTocar, true)
 
     const animarSacudida = () => {
       if (!sacudida) return
@@ -177,8 +210,10 @@ ecs.registerComponent({
 
     // ---------------------------------------------------------------- interfaz
     interfaz.montar()
+    if (esPC) interfaz.modoPC()
     interfaz.alEmpezar(() => {
       audio.desbloquear()   // dentro del toque: necesario en iPhone
+      if (esPC) prepararModo3D()
       tEmpezar.trigger()
     })
     interfaz.alRepetir(() => tRepetir.trigger())
@@ -199,8 +234,10 @@ ecs.registerComponent({
       .onEnter(() => {
         estado = 'esperando'
         ecs.Hidden.set(world, planta)
-        interfaz.guia(true)
-        interfaz.mensaje('Apunta tu celular a la lámina')
+        if (!esPC) {
+          interfaz.guia(true)
+          interfaz.mensaje('Apunta tu celular a la lámina')
+        }
       })
       .onTick(() => {
         if (targetVisible) tEncontrada.trigger()
@@ -246,7 +283,7 @@ ecs.registerComponent({
         audio.efecto('sfx-alerta')
         audio.velocidadAmbiente(0.8)
         textoPanel('Atasco en la línea', 'rojo')
-        interfaz.mensaje('Toca la estación que frena la línea', 'alerta')
+        interfaz.mensaje(interfaz.toca('la estación que frena la línea'), 'alerta')
         audio.despues(0.9, () => { if (estado === 'atasco') audio.hablar('voz-02') })
       })
       .onTrigger(tSolucion, 'solucion')
@@ -304,7 +341,7 @@ ecs.registerComponent({
           pausado = false
           audio.reanudar()
           ecs.GltfModel.mutate(world, planta, (c) => { c.paused = false })
-          if (estado === 'atasco') interfaz.mensaje('Toca la estación que frena la línea', 'alerta')
+          if (estado === 'atasco') interfaz.mensaje(interfaz.toca('la estación que frena la línea'), 'alerta')
           else if (estado !== 'esperando') interfaz.mensaje('')
         }
       })

@@ -8,6 +8,7 @@ const RUTA = {
   inter400: require('../assets/ucv-planta/ui/inter-400.woff2'),
   inter600: require('../assets/ucv-planta/ui/inter-600.woff2'),
   logo: require('../assets/ucv-planta/ui/logo-xrventures.png'),
+  qr: require('../assets/ucv-planta/ui/qr.png'),
 } as Record<string, string>
 
 const CSS = `
@@ -37,6 +38,15 @@ const CSS = `
 #ucv-inicio p { margin: 0 0 28px; font: 400 16px/1.55 Inter, Arial; max-width: 34ch; }
 #ucv-inicio .boton { width: 100%; height: 52px; font-size: 17px; }
 #ucv-inicio .nota { margin-top: 14px; font: 400 13px Inter, Arial; color: #8E89AD; text-align: center; }
+#ucv-inicio .ra { display: flex; align-items: center; gap: 14px; margin-top: 18px; padding: 12px; border-radius: 14px;
+  background: rgba(14,12,28,.8); border: 1px solid #2A2548; }
+#ucv-inicio .ra img { position: static; width: 84px; height: 84px; border-radius: 8px; background: #fff; padding: 4px; box-sizing: border-box; }
+#ucv-inicio .ra span { font: 400 13px/1.45 Inter, Arial; color: #DAD6F2; }
+#ucv-inicio .ra b { display: block; font: 600 14px Sora, Arial; color: #F7F6FC; margin-bottom: 2px; }
+#ucv-inicio.pc { justify-content: center; align-items: flex-start; padding-left: max(24px, 8vw); }
+#ucv-inicio.pc .contenido { max-width: 440px; }
+#ucv-inicio.pc .boton { width: auto; min-width: 220px; }
+#ucv-inicio.pc .nota { text-align: left; }
 #ucv-inicio .filete { position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
   background: linear-gradient(90deg, #FF22E3, #7E23D9 50%, #0476D9); }
 
@@ -84,11 +94,15 @@ const ICONO_MUDO = '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><
 const HTML = `
 <div id="ucv-inicio">
   <img src="${RUTA.logo}" alt="XR Ventures">
+  <div class="contenido">
   <div class="eyebrow">UCV Virtual · Ingeniería Industrial</div>
   <h1>Planta de producción<br><span>Balance de línea</span></h1>
-  <p>Apunta tu celular a la lámina impresa y mira cómo la planta cobra vida. Sube el volumen.</p>
+  <p id="ucv-intro">Apunta tu celular a la lámina impresa y mira cómo la planta cobra vida. Sube el volumen.</p>
   <button class="boton" id="ucv-empezar">Empezar</button>
-  <div class="nota">Realidad aumentada en tu navegador, sin instalar apps.</div>
+  <div class="nota" id="ucv-nota">Realidad aumentada en tu navegador, sin instalar apps.</div>
+  <div class="ra oculto" id="ucv-ra"><img src="${RUTA.qr}" alt="Código QR de la experiencia">
+    <span><b>¿Tienes la lámina impresa?</b>Escanea este código con tu celular y verás la planta sobre el papel, en realidad aumentada.</span></div>
+  </div>
   <div class="filete"></div>
 </div>
 <div id="ucv-guia" class="oculto"><div class="marco"><i></i><i></i><i></i><i></i></div></div>
@@ -117,6 +131,8 @@ function montar() {
 
 const mostrar = (id: string, si: boolean) => $(id).classList.toggle('oculto', !si)
 
+let pc = false
+
 export const interfaz = {
   montar,
 
@@ -129,6 +145,18 @@ export const interfaz = {
       $('ucv-silencio').setAttribute('aria-label', mudo ? 'Activar sonido' : 'Silenciar')
     }
   },
+
+  /** Textos para computadora: experiencia 3D con el mouse, y QR para verla en RA con el celular. */
+  modoPC() {
+    pc = true
+    $('ucv-inicio').classList.add('pc')
+    $('ucv-intro').textContent = 'Explora la planta en 3D: gírala con el mouse, acércate con la rueda y haz clic en las estaciones. Sube el volumen.'
+    $('ucv-nota').textContent = 'Funciona en tu navegador, sin instalar nada.'
+    mostrar('ucv-ra', true)
+  },
+
+  /** "Toca" en celular, "Haz clic en" en computadora. */
+  toca(resto: string) { return (pc ? 'Haz clic en ' : 'Toca ') + resto },
 
   inicio(si: boolean) { mostrar('ucv-inicio', si); mostrar('ucv-silencio', !si) },
   guia(si: boolean) { mostrar('ucv-guia', si) },
