@@ -45,6 +45,8 @@ const config = {
           from: path.join(srcPath, 'assets'),
           to: path.join(distPath, 'assets'),
           noErrorOnMissing: true,
+          // Fuentes de Blender, renders y láminas de impresión: no se publican en la web
+          globOptions: {ignore: ['**/*.blend', '**/*.blend1', '**/ucv-planta/render-*', '**/ucv-planta/lamina-*']},
         },
         {
           from: path.join(rootPath, 'image-targets'),

@@ -1,0 +1,74 @@
+# Fase 4: programación en 8th Wall
+
+## Qué se agregó
+
+| Archivo | Qué hace |
+|---|---|
+| `src/.expanse.json` | Space nuevo **"UCV Planta"** (space inicial): cámara AR, luces, image target `ucv-planta` con la planta como hija y la entidad "Flujo UCV" con el componente |
+| `src/ucv-planta/flujo.ts` | Componente `UCV Planta Flujo` (`ecs.registerComponent` con `stateMachine`, mismo estilo que los ejemplos) |
+| `src/ucv-planta/audio.ts` | Mezcla con Web Audio: loops sin hueco, ducking de la música al 25 % con la voz y un reloj que se congela con `imagelost` |
+| `src/ucv-planta/interfaz.ts` | Interfaz HTML con la marca: inicio, guía para apuntar, mensajes, silencio y tarjeta final |
+| `src/assets/ucv-planta/ui/` | Sora, Inter y el logo de XR Ventures |
+| `src/app.js` | Agrega `ucv-planta.json` a `imageTargetData` en cuanto el archivo exista |
+| `config/webpack.config.js` | No publica el `.blend`, los renders ni las láminas de impresión |
+| `src/index.html` | Título y descripción en español, `theme-color` Noche |
+
+## Máquina de estados
+
+| Estado | Entra con | Qué pasa |
+|---|---|---|
+| `inicio` | Al cargar | Pantalla con el botón **Empezar**. El toque desbloquea el audio (obligatorio en iPhone) |
+| `esperando` | Empezar o Repetir | Marco guía y "Apunta tu celular a la lámina". La planta está oculta |
+| `aparecer` | `reality.imagefound` de `ucv-planta` | Clip `aparecer`, `sfx-aparecer`, entra la música y a los 1.6 s `voz-01` |
+| `produciendo` | 1.5 s después | Clip `loop_linea`, ambiente de fábrica, panel "Producción en marcha" |
+| `atasco` | Fin de `voz-01` + 1.2 s, al siguiente pulso | Clip `atasco` (fundido de 0.6 s), `sfx-alerta`, `voz-02`, panel "Atasco en la línea", las estaciones se pueden tocar |
+| `solucion` | Toque en `estacion_3_ensamblaje` | Clip `solucion`, `sfx-acierto`, panel "Línea al 100 %", `voz-03`, luego `loop_linea_2brazos` |
+| `cierre` | Fin de `voz-03` + 1 s | `voz-04` y tarjeta final con logo, proyectos@xrventures.pe y **Repetir** |
+
+- **Toque equivocado:** `sfx-error`, sacudida de esa estación y "Casi. Mira dónde se acumulan las cajas".
+- **Detección del toque:** raycast de three.js contra el GLB. Si se toca una pieza de una estación, cuenta esa estación.
+  Si se toca el piso cerca de una estación (a menos de 7.5 cm del modelo en X), también cuenta: los dedos no son precisos.
+- **`reality.imagelost`:** pausa el clip y el audio (todo lo programado se congela) y muestra "Vuelve a apuntar a la lámina".
+  Con `reality.imagefound` se retoma donde iba.
+- **Silencio:** botón arriba a la derecha, siempre visible después de Empezar.
+- **Escala:** la planta mide `0.885 × scaledWidth` del target, así coincide con el dibujo impreso (ver `docs/fase-3-lamina.md`).
+
+## Probado en local (sin la lámina)
+
+Con `npm run serve` y el navegador en modo celular, simulando los eventos del target desde la consola:
+
+```js
+const w = ecs.application.getWorld()
+const cam = w.three.activeCamera
+const p = new cam.position.constructor(); cam.getWorldPosition(p)
+const d = new cam.position.constructor(); cam.getWorldDirection(d)
+const q = new cam.quaternion.constructor(); cam.getWorldQuaternion(q)
+const pos = p.clone().add(d.multiplyScalar(1.3))
+const datos = {name: 'ucv-planta', type: 'PLANAR', position: {x: pos.x, y: pos.y, z: pos.z},
+  rotation: {x: q.x, y: q.y, z: q.z, w: q.w}, scale: 1, scaledWidth: 0.75, scaledHeight: 1}
+w.events.dispatch(w.events.globalId, 'reality.imagefound', datos)   // encontrar
+w.events.dispatch(w.events.globalId, 'reality.imagelost', {name: 'ucv-planta'})  // perder
+```
+
+Verificado: inicio, guía, aparecer, panel con textos, atasco, toque equivocado, toque correcto, solución,
+pausa y reanudación por imagelost/imagefound, tarjeta final y Repetir. Sin errores en consola.
+
+**No verificado todavía:** reconocimiento real de la lámina, anclaje y escala sobre el papel, audio en
+iPhone y Android, y tiempo de carga con 4G. Requiere el target subido y celulares reales.
+
+## Peso de lo que carga la demo
+
+| Recurso | Peso |
+|---|---|
+| `planta-ucv.glb` | 1.5 MB |
+| Audio (10 archivos) | 0.9 MB |
+| Fuentes y logo | 0.1 MB |
+| `bundle.js` | 0.3 MB |
+
+Unos 2.8 MB propios, más el motor de 8th Wall, que se descarga desde su CDN. Queda muy por debajo de 15 MB.
+
+## Pendiente
+
+1. Subir la lámina a 8th Wall Studio como `ucv-planta` y copiar los archivos generados a `image-targets/`.
+2. Probar con la lámina impresa en un Android y un iPhone (ajustar escala o altura si hiciera falta).
+3. Crear el repositorio nuevo en GitHub, publicar con el workflow de Pages y generar el QR de la URL.

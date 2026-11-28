@@ -1922,6 +1922,199 @@
       },
       "parentId": "6143184f-aff4-4821-9a14-1f7510d051ce",
       "components": {}
+    },
+    "8f19ff73-cf1b-4403-bd33-604a936dcd61": {
+      "id": "8f19ff73-cf1b-4403-bd33-604a936dcd61",
+      "position": [
+        0,
+        2,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "geometry": null,
+      "material": null,
+      "parentId": "9cb9c429-a724-468c-acbf-8563badd44a0",
+      "components": {},
+      "name": "Camera",
+      "order": 0,
+      "camera": {
+        "type": "perspective",
+        "xr": {
+          "xrCameraType": "world",
+          "phone": "AR",
+          "desktop": "3D",
+          "headset": "AR"
+        }
+      }
+    },
+    "9d0949ca-3504-495f-8bd2-3ca30db5d763": {
+      "id": "9d0949ca-3504-495f-8bd2-3ca30db5d763",
+      "position": [
+        10,
+        5,
+        5
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "geometry": null,
+      "material": null,
+      "parentId": "9cb9c429-a724-468c-acbf-8563badd44a0",
+      "components": {},
+      "name": "Ambient Light",
+      "order": 1,
+      "light": {
+        "type": "ambient",
+        "intensity": 0.9
+      }
+    },
+    "7ef9711a-5fcc-4162-ad86-82055b92175b": {
+      "id": "7ef9711a-5fcc-4162-ad86-82055b92175b",
+      "position": [
+        3,
+        8,
+        5
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "geometry": null,
+      "material": null,
+      "parentId": "9cb9c429-a724-468c-acbf-8563badd44a0",
+      "components": {},
+      "name": "Directional Light",
+      "order": 2,
+      "light": {
+        "type": "directional",
+        "intensity": 1.6,
+        "shadowBias": 0.001,
+        "shadowMapSize": [
+          2048,
+          2048
+        ]
+      }
+    },
+    "41057446-94eb-433e-930c-62db499a08df": {
+      "id": "41057446-94eb-433e-930c-62db499a08df",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "geometry": null,
+      "material": null,
+      "parentId": "9cb9c429-a724-468c-acbf-8563badd44a0",
+      "components": {},
+      "name": "Lamina UCV",
+      "order": 3,
+      "imageTarget": {
+        "name": "ucv-planta"
+      }
+    },
+    "9b665bff-6c44-4a06-937f-1014965098df": {
+      "id": "9b665bff-6c44-4a06-937f-1014965098df",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0.7071067811865476,
+        0,
+        0,
+        0.7071067811865476
+      ],
+      "scale": [
+        0.664,
+        0.664,
+        0.664
+      ],
+      "parentId": "41057446-94eb-433e-930c-62db499a08df",
+      "components": {},
+      "name": "Planta",
+      "order": 0,
+      "gltfModel": {
+        "src": {
+          "type": "asset",
+          "asset": "assets/ucv-planta/planta-ucv.glb"
+        },
+        "animationClip": "",
+        "loop": false
+      }
+    },
+    "e74e5b01-1034-425b-823d-52a343794146": {
+      "id": "e74e5b01-1034-425b-823d-52a343794146",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "geometry": null,
+      "material": null,
+      "parentId": "9cb9c429-a724-468c-acbf-8563badd44a0",
+      "components": {
+        "06e7ccc4-5d82-4836-aaab-3cfb251fc47d": {
+          "id": "06e7ccc4-5d82-4836-aaab-3cfb251fc47d",
+          "name": "UCV Planta Flujo",
+          "parameters": {
+            "planta": {
+              "type": "entity",
+              "id": "9b665bff-6c44-4a06-937f-1014965098df"
+            },
+            "imageTargetName": "ucv-planta"
+          }
+        }
+      },
+      "name": "Flujo UCV",
+      "order": 4
     }
   },
   "spaces": {
@@ -1981,9 +2174,18 @@
         "type": "url",
         "url": "https://cdn.8thwall.com/web/assets/envmap/basic_env_map-m9hqpneh.jpg"
       }
+    },
+    "9cb9c429-a724-468c-acbf-8563badd44a0": {
+      "id": "9cb9c429-a724-468c-acbf-8563badd44a0",
+      "name": "UCV Planta",
+      "activeCamera": "8f19ff73-cf1b-4403-bd33-604a936dcd61",
+      "reflections": {
+        "type": "url",
+        "url": "https://cdn.8thwall.com/web/assets/envmap/basic_env_map-m9hqpneh.jpg"
+      }
     }
   },
-  "entrySpaceId": "88453035-dc0f-486d-868a-8ff7c2fda864",
+  "entrySpaceId": "9cb9c429-a724-468c-acbf-8563badd44a0",
   "runtimeVersion": {
     "type": "version",
     "level": "major",
