@@ -142,6 +142,20 @@ ecs.registerComponent({
       })
       if (THREE) world.three.scene.background = new THREE.Color('#05040B')
       targetVisible = true
+      // OrbitControls de 8th Wall solo hace zoom con el pellizco de dos dedos: la rueda del mouse se
+      // traduce a ese mismo gesto, así se respetan los límites de distancia y la inercia del control.
+      window.addEventListener('wheel', alGirarRueda, {passive: false})
+    }
+
+    const alGirarRueda = (ev: WheelEvent) => {
+      if (estado === 'inicio' || (ev.target as HTMLElement)?.closest?.('#ucv-final')) return
+      ev.preventDefault()
+      const lineas = ev.deltaMode === 1 ? 33 : ev.deltaMode === 2 ? 400 : 1  // Firefox mide en líneas
+      const delta = Math.max(-300, Math.min(300, ev.deltaY * lineas))
+      // spreadChange positivo aleja la cámara; una muesca de rueda (100) mueve unos 7 cm
+      world.events.dispatch(world.events.globalId, ecs.input.GESTURE_MOVE, {
+        touchCount: 2, spreadChange: delta * 0.00008, positionChange: {x: 0, y: 0},
+      } as any)
     }
 
     // ---------------------------------------------------------------- toque en estaciones

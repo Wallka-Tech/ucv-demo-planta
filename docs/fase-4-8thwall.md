@@ -26,6 +26,8 @@
   es compatible con AR, y está en español y con la marca.
 - En PC la planta se saca del image target (que oculta su contenido si no ve la lámina), se para con
   +Y arriba y la cámara usa `OrbitControls` (distancia de 0.45 a 2.2 m, inclinación de 15° a 80°).
+- Zoom con la rueda del mouse: el `OrbitControls` de 8th Wall solo hace zoom con el pellizco de dos dedos,
+  así que la rueda se traduce a ese gesto (`gesture-move` con `spreadChange`). Una muesca mueve unos 7 cm.
 - Un toque o clic solo cuenta si el puntero casi no se movió: arrastrar para girar no activa estaciones.
 
 ## Máquina de estados
